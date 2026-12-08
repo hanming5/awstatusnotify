@@ -83,6 +83,18 @@ class TestIsMassiveImpact:
         )
         assert is_massive_impact(incident, CRITICAL_SERVICES) is True
 
+    def test_critical_service_matches_feed_service_name(self) -> None:
+        # health_feed genera "Ec2" a partir del slug "ec2-ap-southeast-1";
+        # config.json lista los servicios críticos en minúsculas.
+        incident = make_incident(
+            service="Ec2",
+            service_slug="ec2-ap-southeast-1",
+            region="ap-southeast-1",
+            severity=IncidentSeverity.MEDIUM,
+            affected_regions=["ap-southeast-1"],
+        )
+        assert is_massive_impact(incident, CRITICAL_SERVICES) is True
+
 
 class TestIsWatchedRegion:
     def test_watched_region_returns_true(self) -> None:
@@ -125,6 +137,16 @@ class TestShouldNotify:
             affected_regions=["ap-southeast-1"],
         )
         assert should_notify(incident, CRITICAL_SERVICES, WATCHED_REGIONS) is False
+
+    def test_notify_critical_service_in_unwatched_region(self) -> None:
+        incident = make_incident(
+            service="Ec2",
+            service_slug="ec2-ap-southeast-1",
+            region="ap-southeast-1",
+            severity=IncidentSeverity.MEDIUM,
+            affected_regions=["ap-southeast-1"],
+        )
+        assert should_notify(incident, CRITICAL_SERVICES, WATCHED_REGIONS) is True
 
     def test_no_notify_when_resolved(self) -> None:
         incident = make_incident(

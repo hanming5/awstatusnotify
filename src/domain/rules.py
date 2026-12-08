@@ -22,6 +22,10 @@ def is_massive_impact(incident: Incident, critical_services: list[str]) -> bool:
     - Afecta múltiples regiones simultáneamente, o
     - Su slug es multipleservices-* (múltiples servicios en una región), o
     - Afecta un servicio de la lista de servicios críticos.
+
+    La comparación con `critical_services` ignora mayúsculas/minúsculas: el
+    feed produce nombres legibles ("Ec2", "S3") y config.json usa los slugs
+    en minúsculas ("ec2", "s3").
     """
     if incident.severity in ALWAYS_NOTIFY_SEVERITIES:
         return True
@@ -29,7 +33,8 @@ def is_massive_impact(incident: Incident, critical_services: list[str]) -> bool:
         return True
     if incident.is_multi_service:
         return True
-    return incident.service in critical_services
+    critical = {name.casefold() for name in critical_services}
+    return incident.service.casefold() in critical
 
 
 def is_watched_region(incident: Incident, watched_regions: list[str]) -> bool:
